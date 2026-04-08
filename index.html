@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spur — Plan Less. Live More.</title>
+<meta name="description" content="The last-minute plans app. Spur scans Resy, OpenTable, and activity sites to build your perfect evening — then books everything in one tap.">
+<meta property="og:title" content="Spur — Plan Less. Live More.">
+<meta property="og:description" content="Spur scans Resy, OpenTable, and activity sites to build your perfect evening — then books everything in one tap.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --font-d: 'Cormorant Garamond', Georgia, serif;
+  --font-b: 'DM Sans', 'Helvetica Neue', sans-serif;
+  --text-xs: clamp(.75rem, .7rem + .25vw, .875rem);
+  --text-sm: clamp(.875rem, .8rem + .35vw, 1rem);
+  --text-base: clamp(1rem, .95rem + .25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + .75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+  --text-hero: clamp(3.5rem, .5rem + 10vw, 10rem);
+  --sp1:.25rem;--sp2:.5rem;--sp3:.75rem;--sp4:1rem;--sp5:1.25rem;--sp6:1.5rem;
+  --sp8:2rem;--sp10:2.5rem;--sp12:3rem;--sp16:4rem;--sp20:5rem;--sp24:6rem;--sp32:8rem;
+  --r-sm:.25rem;--r-md:.5rem;--r-lg:.75rem;--r-xl:1rem;--r-2xl:1.5rem;--r-full:9999px;
+  --ease: cubic-bezier(.16,1,.3,1);
+  --ease-in: cubic-bezier(.4,0,1,1);
+  --ease-in-out: cubic-bezier(.4,0,.2,1);
+  --content: 1120px;
+  --content-n: 680px;
+  --bg: #070605;
+  --s1: #0e0d0b;
+  --s2: #161412;
+  --s3: #1e1c18;
+  --s4: #2a2822;
+  --s5: #3a3830;
+  --br: rgba(255,255,255,.06);
+  --br2: rgba(255,255,255,.10);
+  --br3: rgba(255,255,255,.18);
+  --tx: #ece8e0;
+  --tx2: #8a8580;
+  --tx3: #4e4a43;
+  --txi: #070605;
+  --gold: #c5a460;
+  --gold2: #d8be82;
+  --gold-glow: rgba(197,164,96,.10);
+  --gold-glow2: rgba(197,164,96,.18);
+  --sh: 0 1px 3px rgba(0,0,0,.6), 0 4px 16px rgba(0,0,0,.5);
+}
+
+/* ─── RESET ─── */
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-size: 16px;
+  scroll-padding-top: 80px;
+}
+body {
+  font-family: var(--font-b);
+  font-size: var(--text-base);
+  color: var(--tx);
+  background: var(--bg);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+img { display: block; max-width: 100%; height: auto; }
+button, input { font: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; border-radius: var(--r-sm); }
+::selection { background: rgba(197,164,96,.25); color: var(--tx); }
+h1,h2,h3,h4 { text-wrap: balance; line-height: 1.15; }
+p, li { text-wrap: pretty; }
+
+/* ─── NOISE OVERLAY ─── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10000;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+/* ─── NAV ─── */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 0 var(--sp6); height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background .5s var(--ease), border-color .5s var(--ease), backdrop-filter .5s var(--ease);
+}
+.nav.scrolled {
+  background: rgba(7,6,5,.8);
+  border-bottom: 1px solid var(--br);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.nav-logo { display: flex; align-items: center; gap: var(--sp2); }
+.nav-logo-word { font-family: var(--font-d); font-size: 1.3rem; font-weight: 400; letter-spacing: .12em; color: var(--tx); }
+.nav-links { display: flex; align-items: center; gap: var(--sp8); }
+.nav-link { font-size: var(--text-sm); color: var(--tx2); transition: color .2s var(--ease); }
+.nav-link:hover { color: var(--tx); }
+.nav-cta {
+  padding: var(--sp2) var(--sp6);
+  background: var(--gold);
+  color: var(--bg);
+  border-radius: var(--r-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: .02em;
+  transition: opacity .2s, transform .2s var(--ease);
+}
+.nav-cta:hover { opacity: .88; transform: translateY(-1px); }
+@media(max-width: 680px) {
+  .nav-links .nav-link { display: none; }
+}
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: var(--sp24) var(--sp5) var(--sp16);
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 100%, rgba(197,164,96,.14) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(197,164,96,.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 2; }
+.hero-eyebrow {
+  display: flex; align-items: center; gap: var(--sp2);
+  font-size: var(--text-xs); text-transform: uppercase;
+  letter-spacing: .2em; font-weight: 500; color: var(--gold);
+  margin-bottom: var(--sp8);
+  opacity: 0; animation: fadeUp .8s var(--ease) .15s forwards;
+}
+.hero-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+.hero-hed {
+  font-family: var(--font-d);
+  font-size: var(--text-hero);
+  font-weight: 300;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--tx);
+  max-width: 900px;
+  margin-bottom: var(--sp6);
+  opacity: 0; animation: fadeUp .9s var(--ease) .3s forwards;
+}
+.hero-hed em { color: var(--gold); font-style: italic; }
+.hero-sub {
+  font-size: var(--text-lg);
+  color: var(--tx2);
+  max-width: 540px;
+  line-height: 1.65;
+  margin: 0 auto var(--sp10);
+  opacity: 0; animation: fadeUp .9s var(--ease) .45s forwards;
+}
+.hero-actions {
+  display: flex; align-items: center; gap: var(--sp4);
+  flex-wrap: wrap; justify-content: center;
+  opacity: 0; animation: fadeUp .8s var(--ease) .6s forwards;
+}
+.hero-btn {
+  display: flex; align-items: center; gap: var(--sp3);
+  padding: var(--sp3) var(--sp8);
+  background: var(--gold); color: var(--bg);
+  border-radius: var(--r-full);
+  font-size: var(--text-base); font-weight: 500;
+  letter-spacing: .02em;
+  transition: opacity .2s, transform .2s var(--ease), box-shadow .2s;
+}
+.hero-btn:hover { opacity: .88; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(197,164,96,.2); }
+.hero-btn-ghost {
+  padding: var(--sp3) var(--sp6);
+  border: 1px solid var(--br2);
+  border-radius: var(--r-full);
+  font-size: var(--text-sm); color: var(--tx2);
+  transition: border-color .2s, color .2s;
+}
+.hero-btn-ghost:hover { border-color: var(--br3); color: var(--tx); }
+.hero-scroll-hint {
+  position: absolute; bottom: var(--sp8); left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+  opacity: 0; animation: fadeIn .8s ease 1.4s forwards;
+}
+.scroll-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollDrop 2.4s ease-in-out infinite;
+}
+@keyframes scrollDrop {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:.5; } }
+
+/* ─── TRUST MARQUEE ─── */
+.trust {
+  padding: var(--sp6) 0;
+  border-top: 1px solid var(--br);
+  border-bottom: 1px solid var(--br);
+  overflow: hidden; position: relative;
+}
+.trust::before, .trust::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 100px; z-index: 2;
+}
+.trust::before { left: 0; background: linear-gradient(to right, var(--bg), transparent); }
+.trust::after { right: 0; background: linear-gradient(to left, var(--bg), transparent); }
+.marquee {
+  display: flex; gap: var(--sp12);
+  white-space: nowrap;
+  animation: marquee 28s linear infinite;
+}
+.marquee-item {
+  display: flex; align-items: center; gap: var(--sp3);
+  font-size: var(--text-sm); color: var(--tx3);
+  font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  flex-shrink: 0;
+}
+.marquee-sep { width: 4px; height: 4px; border-radius: 50%; background: var(--s5); }
+@keyframes marquee { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+/* ─── SECTION SHARED ─── */
+section { padding: clamp(var(--sp16), 10vw, var(--sp32)) var(--sp5); }
+.container { max-width: var(--content); margin: 0 auto; }
+.container-n { max-width: var(--content-n); margin: 0 auto; }
+.s-label {
+  display: inline-flex; align-items: center; gap: var(--sp3);
+  font-size: var(--text-xs); text-transform: uppercase;
+  letter-spacing: .18em; font-weight: 500; color: var(--gold);
+  margin-bottom: var(--sp6);
+}
+.s-label::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
+.s-hed {
+  font-family: var(--font-d);
+  font-size: var(--text-2xl);
+  font-weight: 300; line-height: 1.12;
+  letter-spacing: -.02em; color: var(--tx);
+  margin-bottom: var(--sp5);
+}
+.s-hed em { color: var(--gold); font-style: italic; }
+.s-body { font-size: var(--text-base); color: var(--tx2); line-height: 1.75; max-width: 56ch; }
+
+/* ─── GOLD DIVIDERS ─── */
+.gold-divider {
+  width: 60px; height: 1px; margin: 0 auto;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: .35;
+}
+
+/* ─── HOW IT WORKS (PINNED) ─── */
+.how {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 0 var(--sp5);
+  background: var(--s1);
+  position: relative;
+}
+.how-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp16);
+  align-items: center;
+  max-width: var(--content);
+  margin: 0 auto;
+  width: 100%;
+}
+.how-left { max-width: 480px; }
+.how-steps { display: flex; flex-direction: column; gap: var(--sp4); margin-top: var(--sp8); }
+.step {
+  display: flex; gap: var(--sp5);
+  padding: var(--sp4) var(--sp5);
+  border-radius: var(--r-xl);
+  border: 1px solid transparent;
+  transition: border-color .5s var(--ease), background .5s var(--ease), opacity .4s;
+  opacity: .4;
+}
+.step.active {
+  border-color: var(--br2);
+  background: var(--s2);
+  opacity: 1;
+}
+.step-num {
+  font-family: var(--font-d);
+  font-size: var(--text-xl);
+  font-weight: 300; color: var(--tx3);
+  line-height: 1; min-width: 2rem;
+  transition: color .5s var(--ease);
+}
+.step.active .step-num { color: var(--gold); }
+.step-text { flex: 1; }
+.step-title {
+  font-size: var(--text-base); font-weight: 600;
+  color: var(--tx); margin-bottom: 4px;
+}
+.step-desc { font-size: var(--text-sm); color: var(--tx2); line-height: 1.65; }
+
+/* Phone Stack */
+.phone-stack {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 10 / 13;
+  border-radius: var(--r-2xl);
+  overflow: hidden;
+  border: 1px solid var(--br);
+  background: var(--s2);
+}
+.phone-card {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.phone-card img {
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: .85;
+}
+.phone-card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(7,6,5,.85) 0%, transparent 50%);
+}
+.phone-card-caption {
+  position: absolute; bottom: var(--sp6); left: var(--sp6); right: var(--sp6);
+}
+.phone-card-caption h3 {
+  font-family: var(--font-d);
+  font-size: var(--text-xl); font-weight: 300;
+  color: #fff; line-height: 1.2; margin-bottom: 4px;
+}
+.phone-card-caption p { font-size: var(--text-sm); color: rgba(255,255,255,.55); }
+
+@media(max-width: 780px) {
+  .how {
+    min-height: auto;
+    padding: clamp(var(--sp16), 10vw, var(--sp32)) var(--sp5);
+  }
+  .how-inner { grid-template-columns: 1fr; gap: var(--sp8); }
+  .how-left { max-width: 100%; }
+  .step { opacity: 1; }
+  .phone-stack { aspect-ratio: 4 / 3; }
+  /* On mobile, show only the first phone card statically */
+  .phone-card { display: none; }
+  .phone-card:first-child { display: flex; position: relative; opacity: 1 !important; }
+}
+
+/* ─── QUOTE ─── */
+.quote-sec {
+  background: var(--s1);
+  text-align: center;
+  border-top: 1px solid var(--br);
+  border-bottom: 1px solid var(--br);
+  position: relative;
+  overflow: hidden;
+}
+.quote-glow {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px; height: 300px;
+  background: radial-gradient(ellipse at center, rgba(197,164,96,.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.quote-mark {
+  font-family: var(--font-d);
+  font-size: 6rem; line-height: .5;
+  color: var(--gold); opacity: .3;
+  display: block; margin-bottom: var(--sp4);
+}
+.quote-text {
+  font-family: var(--font-d);
+  font-size: var(--text-2xl);
+  font-weight: 300; line-height: 1.25;
+  color: var(--tx); letter-spacing: -.02em;
+  max-width: 780px; margin: 0 auto var(--sp6);
+}
+.quote-text em { color: var(--gold); font-style: italic; }
+.quote-attr { font-size: var(--text-sm); color: var(--tx3); letter-spacing: .08em; }
+
+/* ─── FEATURES BENTO ─── */
+.features { background: var(--bg); }
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--sp4);
+  margin-top: var(--sp12);
+}
+.bento-c {
+  grid-column: span 4;
+  background: var(--s1);
+  border-radius: var(--r-2xl);
+  border: 1px solid var(--br);
+  overflow: hidden;
+  padding: var(--sp6);
+  display: flex; flex-direction: column; gap: var(--sp4);
+  transition: border-color .3s, box-shadow .3s;
+}
+.bento-c:hover { border-color: var(--br2); box-shadow: 0 4px 40px rgba(0,0,0,.5); }
+.bento-wide { grid-column: span 8; }
+.bento-full { grid-column: span 12; }
+.bento-half { grid-column: span 6; }
+.bento-icon {
+  width: 44px; height: 44px; border-radius: var(--r-lg);
+  background: var(--gold-glow);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold);
+}
+.bento-label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .12em; color: var(--tx3); font-weight: 500; }
+.bento-title { font-family: var(--font-d); font-size: var(--text-xl); font-weight: 300; color: var(--tx); line-height: 1.2; letter-spacing: -.01em; }
+.bento-title em { color: var(--gold); font-style: italic; }
+.bento-desc { font-size: var(--text-sm); color: var(--tx2); line-height: 1.65; max-width: 44ch; }
+.bento-img { border-radius: var(--r-lg); overflow: hidden; flex: 1; min-height: 160px; background: var(--s3); }
+.bento-img img { width: 100%; height: 100%; object-fit: cover; }
+.bento-sources { display: flex; flex-wrap: wrap; gap: var(--sp2); margin-top: var(--sp2); }
+.src-tag {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px var(--sp3);
+  border: 1px solid var(--br2);
+  border-radius: var(--r-full);
+  font-size: var(--text-xs); color: var(--tx2);
+}
+.src-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+@media(max-width: 780px) {
+  .bento-c, .bento-wide, .bento-full, .bento-half { grid-column: span 12; }
+}
+
+/* ─── SPUR FLOW ─── */
+.flow-sec { background: var(--bg); }
+.flow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp4); margin-top: var(--sp12); }
+.flow-card {
+  border-radius: var(--r-2xl);
+  overflow: hidden;
+  border: 1px solid var(--br);
+  background: var(--s1);
+  padding: var(--sp8) var(--sp6);
+  display: flex; flex-direction: column; gap: var(--sp4);
+  position: relative;
+}
+.flow-num {
+  font-family: var(--font-d); font-size: 5rem; font-weight: 300;
+  color: var(--s4); line-height: 1;
+  position: absolute; top: var(--sp4); right: var(--sp6);
+}
+.flow-icon {
+  width: 52px; height: 52px; border-radius: var(--r-xl);
+  background: var(--gold-glow);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold);
+}
+.flow-title { font-family: var(--font-d); font-size: var(--text-xl); font-weight: 300; color: var(--tx); line-height: 1.2; }
+.flow-desc { font-size: var(--text-sm); color: var(--tx2); line-height: 1.65; }
+@media(max-width: 780px) {
+  .flow-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── WAITLIST ─── */
+.waitlist {
+  background: var(--s1);
+  border-top: 1px solid var(--br);
+  position: relative; overflow: hidden;
+}
+.wl-inner { max-width: 640px; margin: 0 auto; text-align: center; position: relative; z-index: 2; }
+.wl-glow {
+  position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+  width: 700px; height: 350px;
+  background: radial-gradient(ellipse at center, rgba(197,164,96,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.wl-hed {
+  font-family: var(--font-d);
+  font-size: var(--text-2xl); font-weight: 300;
+  line-height: 1.15; color: var(--tx);
+  letter-spacing: -.02em; margin-bottom: var(--sp4);
+}
+.wl-hed em { color: var(--gold); font-style: italic; }
+.wl-sub { font-size: var(--text-base); color: var(--tx2); line-height: 1.7; margin-bottom: var(--sp8); }
+.wl-form { display: flex; flex-direction: column; gap: var(--sp3); max-width: 420px; margin: 0 auto; }
+.wl-row { display: flex; gap: var(--sp3); }
+.wl-input {
+  flex: 1; padding: var(--sp3) var(--sp5);
+  background: var(--s2); border: 1px solid var(--br2);
+  border-radius: var(--r-xl);
+  font-size: var(--text-base); color: var(--tx);
+  transition: border-color .3s var(--ease);
+}
+.wl-input::placeholder { color: var(--tx3); }
+.wl-input:focus { outline: none; border-color: var(--gold); }
+.wl-btn {
+  flex-shrink: 0; padding: var(--sp3) var(--sp8);
+  background: var(--gold); color: var(--bg);
+  border-radius: var(--r-xl);
+  font-size: var(--text-sm); font-weight: 600;
+  letter-spacing: .02em;
+  transition: opacity .2s, transform .2s var(--ease), box-shadow .2s;
+  white-space: nowrap;
+}
+.wl-btn:hover { opacity: .88; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(197,164,96,.15); }
+.wl-name { width: 100%; }
+.wl-note { font-size: var(--text-xs); color: var(--tx3); margin-top: var(--sp2); }
+.wl-success {
+  display: none; flex-direction: column; align-items: center;
+  gap: var(--sp4); padding: var(--sp8);
+}
+.wl-check {
+  width: 60px; height: 60px; border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold);
+}
+.wl-suc-hed { font-family: var(--font-d); font-size: var(--text-xl); font-weight: 300; color: var(--tx); }
+.wl-suc-sub { font-size: var(--text-sm); color: var(--tx2); max-width: 30ch; text-align: center; line-height: 1.65; }
+.wl-counter { display: flex; align-items: center; justify-content: center; gap: var(--sp2); font-size: var(--text-xs); color: var(--tx3); margin-top: var(--sp6); }
+.wl-counter strong { color: var(--gold); }
+@media(max-width: 500px) {
+  .wl-row { flex-direction: column; }
+  .wl-btn { width: 100%; text-align: center; }
+}
+
+/* ─── FOOTER ─── */
+footer {
+  padding: var(--sp12) var(--sp5) var(--sp8);
+  border-top: 1px solid var(--br);
+}
+.foot-inner {
+  max-width: var(--content); margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp6); flex-wrap: wrap;
+}
+.foot-logo { display: flex; align-items: center; gap: var(--sp2); color: var(--tx2); }
+.foot-logo-word { font-family: var(--font-d); font-size: 1.1rem; font-weight: 400; letter-spacing: .12em; }
+.foot-links { display: flex; gap: var(--sp6); }
+.foot-link { font-size: var(--text-xs); color: var(--tx3); transition: color .2s; }
+.foot-link:hover { color: var(--tx2); }
+.foot-copy { font-size: var(--text-xs); color: var(--tx3); }
+
+/* ─── UTILITY ─── */
+.section-divider {
+  width: 100%; height: 1px;
+  background: linear-gradient(to right, transparent, var(--br), transparent);
+}
+
+/* ─── REDUCED MOTION ─── */
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a class="nav-logo" href="#top">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-label="Spur">
+      <circle cx="13" cy="13" r="12.5" stroke="var(--gold)" stroke-width="1"/>
+      <path d="M15.5 5L9 14h6L11 21l8.5-11H14l1.5-5z" fill="var(--gold)"/>
+    </svg>
+    <span class="nav-logo-word">SPUR</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="#how">How it works</a>
+    <a class="nav-link" href="#features">Features</a>
+    <a class="nav-link" href="#waitlist">Waitlist</a>
+    <a class="nav-cta" href="#waitlist">Get early access</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="hero-dot"></span>Coming soon to NYC &amp; Westchester</div>
+    <h1 class="hero-hed">Plan less.<br><em>Live more.</em></h1>
+    <p class="hero-sub">Spur scans Resy, OpenTable, and activity sites to build your perfect evening in seconds — then books everything for you.</p>
+    <div class="hero-actions">
+      <a class="hero-btn" href="#waitlist">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15.5 5L9 14h6L11 21l8.5-11H14l1.5-5z"/></svg>
+        Join the waitlist
+      </a>
+      <a class="hero-btn-ghost" href="#how">See how it works</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- TRUST MARQUEE -->
+<div class="trust">
+  <div class="marquee">
+    <span class="marquee-item">Resy</span><span class="marquee-sep"></span>
+    <span class="marquee-item">OpenTable</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Eventbrite</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Groupon</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Ticketmaster</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Viator</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Comedy Cellar</span><span class="marquee-sep"></span>
+    <span class="marquee-item">NYC.gov Events</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Yelp Deals</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Resy</span><span class="marquee-sep"></span>
+    <span class="marquee-item">OpenTable</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Eventbrite</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Groupon</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Ticketmaster</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Viator</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Comedy Cellar</span><span class="marquee-sep"></span>
+    <span class="marquee-item">NYC.gov Events</span><span class="marquee-sep"></span>
+    <span class="marquee-item">Yelp Deals</span><span class="marquee-sep"></span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="how-left">
+      <div class="s-label">How it works</div>
+      <h2 class="s-hed">Your evening,<br><em>curated in seconds.</em></h2>
+      <p class="s-body">Spur does the searching, comparing, and booking so you never spend 45 minutes trying to find somewhere to eat again.</p>
+      <div class="how-steps">
+        <div class="step active" data-step="0">
+          <div class="step-num">01</div>
+          <div class="step-text">
+            <div class="step-title">Tell Spur your vibe</div>
+            <div class="step-desc">Answer 3 quick questions — who's coming, what mood you're in, how much time you have.</div>
+          </div>
+        </div>
+        <div class="step" data-step="1">
+          <div class="step-num">02</div>
+          <div class="step-text">
+            <div class="step-title">AI builds your plan</div>
+            <div class="step-desc">We scan live availability across Resy, OpenTable, Eventbrite, Groupon, and more — in real time.</div>
+          </div>
+        </div>
+        <div class="step" data-step="2">
+          <div class="step-num">03</div>
+          <div class="step-text">
+            <div class="step-title">Review, swap, approve</div>
+            <div class="step-desc">See your curated itinerary. Swap anything you don't love. Approve and we handle the rest.</div>
+          </div>
+        </div>
+        <div class="step" data-step="3">
+          <div class="step-num">04</div>
+          <div class="step-text">
+            <div class="step-title">Everything is booked</div>
+            <div class="step-desc">Reservations confirmed. Tickets in your inbox. Deals redeemed. Your only job is to show up.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="how-right">
+      <div class="phone-stack">
+        <div class="phone-card" data-step="0" style="opacity:1;">
+          <img src="https://picsum.photos/seed/vibecheck/600/780" alt="Spur quiz interface" width="600" height="780" loading="lazy">
+          <div class="phone-card-overlay"></div>
+          <div class="phone-card-caption">
+            <h3>What's the vibe?</h3>
+            <p>3 questions, under 20 seconds</p>
+          </div>
+        </div>
+        <div class="phone-card" data-step="1" style="opacity:0;">
+          <img src="https://picsum.photos/seed/nycdining88/600/780" alt="AI curated plan" width="600" height="780" loading="lazy">
+          <div class="phone-card-overlay"></div>
+          <div class="phone-card-caption">
+            <h3>Your plan, curated live</h3>
+            <p>Real-time availability from every platform</p>
+          </div>
+        </div>
+        <div class="phone-card" data-step="2" style="opacity:0;">
+          <img src="https://picsum.photos/seed/booking55/600/780" alt="Review and swap" width="600" height="780" loading="lazy">
+          <div class="phone-card-overlay"></div>
+          <div class="phone-card-caption">
+            <h3>Swap anything you want</h3>
+            <p>Full control over your evening</p>
+          </div>
+        </div>
+        <div class="phone-card" data-step="3" style="opacity:0;">
+          <img src="spur-hero.png" alt="Everything booked — luxury NYC dinner" width="600" height="780" loading="lazy">
+          <div class="phone-card-overlay"></div>
+          <div class="phone-card-caption">
+            <h3>All booked. Just show up.</h3>
+            <p>Confirmations sent the moment you approve</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- QUOTE -->
+<section class="quote-sec">
+  <div class="quote-glow"></div>
+  <div class="container-n" style="padding: var(--sp16) var(--sp5); position: relative; z-index: 2;">
+    <span class="quote-mark">&ldquo;</span>
+    <blockquote class="quote-text">&ldquo;The average person spends <em>47 minutes</em> planning a night out before making a single reservation.&rdquo;</blockquote>
+    <p class="quote-attr">That's what Spur solves.</p>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- FEATURES BENTO -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="s-label">Features</div>
+    <h2 class="s-hed">One app for<br><em>every last-minute plan.</em></h2>
+    <div class="bento">
+      <div class="bento-c bento-wide">
+        <div class="bento-label">The Core</div>
+        <div class="bento-title">Live reservation<br><em>scanning</em></div>
+        <div class="bento-desc">Spur watches Resy and OpenTable in real time, surfacing tables that just opened up — the ones humans miss because they refreshed the app 3 minutes too late.</div>
+        <div class="bento-sources">
+          <span class="src-tag"><span class="src-dot"></span>Resy</span>
+          <span class="src-tag"><span class="src-dot"></span>OpenTable</span>
+          <span class="src-tag"><span class="src-dot"></span>Tock</span>
+          <span class="src-tag"><span class="src-dot"></span>SevenRooms</span>
+        </div>
+        <div class="bento-img" style="min-height:180px;">
+          <img src="https://picsum.photos/seed/restaurant-scan/700/300" alt="Live reservation scanning" width="700" height="300" loading="lazy">
+        </div>
+      </div>
+      <div class="bento-c">
+        <div class="bento-label">AI Concierge</div>
+        <div class="bento-title"><em>Spur</em><br>plans your night</div>
+        <div class="bento-desc">Answer 3 questions. Get a full itinerary — restaurant, activity, deals — matched to your vibe, party size, and time window.</div>
+      </div>
+      <div class="bento-c bento-half">
+        <div class="bento-label">Deals</div>
+        <div class="bento-title">Discounts<br>automatically applied</div>
+        <div class="bento-desc">We surface Groupon, Yelp, and partner deals nearby, matched to what's in your plan. No coupon hunting.</div>
+        <div class="bento-img" style="min-height:120px;">
+          <img src="https://picsum.photos/seed/deals-night/600/250" alt="Deals and discounts" width="600" height="250" loading="lazy">
+        </div>
+      </div>
+      <div class="bento-c bento-half">
+        <div class="bento-label">Activities</div>
+        <div class="bento-title">Not just dinner.</div>
+        <div class="bento-desc">Comedy shows, escape rooms, river cruises, museum timed entries — Spur books activities, not just tables.</div>
+        <div class="bento-sources" style="margin-top:auto;">
+          <span class="src-tag"><span class="src-dot"></span>Eventbrite</span>
+          <span class="src-tag"><span class="src-dot"></span>Viator</span>
+          <span class="src-tag"><span class="src-dot"></span>Ticketmaster</span>
+        </div>
+      </div>
+      <div class="bento-c">
+        <div class="bento-label">You're in control</div>
+        <div class="bento-title">Swap<br>anything</div>
+        <div class="bento-desc">Every stop in your plan can be swapped for an alternative. Spur never locks you in.</div>
+      </div>
+      <div class="bento-c">
+        <div class="bento-label">One tap</div>
+        <div class="bento-title">Approve<br>&amp; it's done</div>
+        <div class="bento-desc">One approval, every booking confirmed simultaneously. Confirmations to your email. Zero follow-up.</div>
+      </div>
+      <div class="bento-c">
+        <div class="bento-label">Location</div>
+        <div class="bento-title">NYC &amp;<br>Westchester first</div>
+        <div class="bento-desc">Launching in Scarsdale, White Plains, Manhattan, and Brooklyn. More cities coming in 2026.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPUR FLOW -->
+<section class="flow-sec">
+  <div class="container">
+    <div class="s-label">The Spur Flow</div>
+    <h2 class="s-hed">From idea to<br><em>booked in under 60 seconds.</em></h2>
+    <div class="flow-grid">
+      <div class="flow-card">
+        <div class="flow-num">1</div>
+        <div class="flow-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M12 8v8M9 11l3-3 3 3"/></svg>
+        </div>
+        <div class="flow-title">Tell us your vibe</div>
+        <div class="flow-desc">Who's coming, what mood, how long. 3 taps, no typing required.</div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-num">2</div>
+        <div class="flow-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+        <div class="flow-title">AI scans everything</div>
+        <div class="flow-desc">Live availability across every major booking platform, aggregated in real time.</div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-num">3</div>
+        <div class="flow-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="flow-title">Approve &amp; it's booked</div>
+        <div class="flow-desc">One tap confirms dinner, the show, and the deal. Confirmations arrive instantly.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- WAITLIST -->
+<section class="waitlist" id="waitlist">
+  <div class="wl-glow"></div>
+  <div class="wl-inner">
+    <div class="s-label" style="justify-content:center;">Early access</div>
+    <h2 class="wl-hed">Be the first to<br><em>stop planning.</em></h2>
+    <p class="wl-sub">Join the waitlist and get early access when Spur launches in NYC and Westchester. No spam — just a heads up when your invite is ready.</p>
+    <div id="wlFormWrap">
+      <form class="wl-form" onsubmit="submitWL(event)">
+        <input class="wl-input wl-name" type="text" id="wlName" placeholder="Your first name" autocomplete="given-name" required>
+        <div class="wl-row">
+          <input class="wl-input" type="email" id="wlEmail" placeholder="Email address" autocomplete="email" required>
+          <button class="wl-btn" type="submit">Join</button>
+        </div>
+        <p class="wl-note">No card. No commitment. Just early access.</p>
+      </form>
+    </div>
+    <div class="wl-success" id="wlSuccess">
+      <div class="wl-check">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="wl-suc-hed">You're on the list.</div>
+      <p class="wl-suc-sub" id="wlSucSub">We'll send your invite when Spur is ready.</p>
+    </div>
+    <div class="wl-counter"><strong id="wlCount">847</strong>&nbsp;people already on the waitlist</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <a class="foot-logo" href="#top">
+      <svg width="18" height="18" viewBox="0 0 26 26" fill="none">
+        <circle cx="13" cy="13" r="12.5" stroke="currentColor" stroke-width="1"/>
+        <path d="M15.5 5L9 14h6L11 21l8.5-11H14l1.5-5z" fill="currentColor"/>
+      </svg>
+      <span class="foot-logo-word">SPUR</span>
+    </a>
+    <div class="foot-links">
+      <a class="foot-link" href="#how">How it works</a>
+      <a class="foot-link" href="#features">Features</a>
+      <a class="foot-link" href="#waitlist">Join waitlist</a>
+    </div>
+    <span class="foot-copy">&copy; 2026 Spur. NYC &amp; Westchester.</span>
+  </div>
+</footer>
+
+<!-- GSAP + ScrollTrigger + Lenis -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const prefersRM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Lenis smooth scroll ── */
+  let lenis;
+  if (!prefersRM) {
+    lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  /* ── Smooth anchor scroll ── */
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      if (lenis) { lenis.scrollTo(target, { offset: -60 }); }
+      else { target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+
+  /* ── Nav scroll state ── */
+  const nav = document.getElementById('nav');
+  ScrollTrigger.create({
+    start: 40,
+    onUpdate: (self) => { nav.classList.toggle('scrolled', self.scroll() > 40); }
+  });
+
+  if (prefersRM) return;
+
+  /* ── Hero parallax ── */
+  const heroContent = document.querySelector('.hero-content');
+  const heroBg = document.querySelector('.hero-bg');
+  gsap.to(heroContent, {
+    scrollTrigger: {
+      trigger: '.hero',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 0.3,
+    },
+    opacity: 0,
+    y: -120,
+    scale: 0.95,
+    ease: 'none',
+  });
+  gsap.to(heroBg, {
+    scrollTrigger: {
+      trigger: '.hero',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 0.3,
+    },
+    y: 100,
+    scale: 1.1,
+    ease: 'none',
+  });
+
+  /* ── How It Works — Pinned Section (desktop) ── */
+  const steps = gsap.utils.toArray('.step');
+  const phoneCards = gsap.utils.toArray('.phone-card');
+  let currentStep = 0;
+
+  function setActiveStep(idx) {
+    if (idx === currentStep) return;
+    steps.forEach((s, i) => s.classList.toggle('active', i === idx));
+    gsap.to(phoneCards[currentStep], { opacity: 0, scale: 0.96, duration: 0.5, ease: 'power2.inOut' });
+    gsap.to(phoneCards[idx], { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.inOut' });
+    currentStep = idx;
+  }
+
+  ScrollTrigger.matchMedia({
+    '(min-width: 781px)': function() {
+      ScrollTrigger.create({
+        trigger: '.how',
+        start: 'top top',
+        end: '+=' + (window.innerHeight * 3),
+        pin: true,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          const p = self.progress;
+          const newStep = Math.min(Math.floor(p * steps.length), steps.length - 1);
+          setActiveStep(newStep);
+        }
+      });
+    },
+    '(max-width: 780px)': function() {
+      // No pinning on mobile
+    }
+  });
+
+  /* ── Reveal animations ── */
+  // Section headings & labels
+  gsap.utils.toArray('.s-label, .s-hed, .s-body').forEach(el => {
+    gsap.from(el, {
+      scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' },
+      opacity: 0, y: 30, duration: 0.9, ease: 'power3.out',
+    });
+  });
+
+  // Quote section
+  gsap.from('.quote-mark', {
+    scrollTrigger: { trigger: '.quote-sec', start: 'top 75%', toggleActions: 'play none none none' },
+    opacity: 0, scale: 0.7, duration: 1, ease: 'power3.out',
+  });
+  gsap.from('.quote-text', {
+    scrollTrigger: { trigger: '.quote-sec', start: 'top 70%', toggleActions: 'play none none none' },
+    opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', delay: 0.15,
+  });
+  gsap.from('.quote-attr', {
+    scrollTrigger: { trigger: '.quote-sec', start: 'top 65%', toggleActions: 'play none none none' },
+    opacity: 0, y: 20, duration: 0.8, ease: 'power3.out', delay: 0.3,
+  });
+
+  // Bento cards
+  ScrollTrigger.batch('.bento-c', {
+    start: 'top 88%',
+    onEnter: (batch) => {
+      gsap.from(batch, {
+        opacity: 0, y: 50, stagger: 0.08,
+        duration: 0.9, ease: 'power3.out',
+      });
+    },
+    once: true,
+  });
+
+  // Flow cards
+  ScrollTrigger.batch('.flow-card', {
+    start: 'top 88%',
+    onEnter: (batch) => {
+      gsap.from(batch, {
+        opacity: 0, y: 50, stagger: 0.12,
+        duration: 0.9, ease: 'power3.out',
+      });
+    },
+    once: true,
+  });
+
+  // Waitlist section
+  gsap.from('.wl-inner', {
+    scrollTrigger: { trigger: '.waitlist', start: 'top 80%', toggleActions: 'play none none none' },
+    opacity: 0, y: 40, duration: 1, ease: 'power3.out',
+  });
+
+  // Gold dividers
+  gsap.utils.toArray('.gold-divider').forEach(el => {
+    gsap.from(el, {
+      scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' },
+      scaleX: 0, duration: 1.2, ease: 'power3.out',
+    });
+  });
+
+  /* ── Waitlist counter ── */
+  const wlCountEl = document.getElementById('wlCount');
+  let counted = false;
+  ScrollTrigger.create({
+    trigger: '.waitlist',
+    start: 'top 70%',
+    onEnter: () => {
+      if (counted) return;
+      counted = true;
+      const end = 847;
+      const counter = { val: 0 };
+      gsap.to(counter, {
+        val: end,
+        duration: 1.8,
+        ease: 'power2.out',
+        onUpdate: () => { wlCountEl.textContent = Math.floor(counter.val); },
+      });
+    }
+  });
+
+})();
+
+/* ── Waitlist form ── */
+let wlCount = 847;
+function submitWL(e) {
+  e.preventDefault();
+  const email = document.getElementById('wlEmail').value.trim();
+  document.getElementById('wlFormWrap').style.display = 'none';
+  const s = document.getElementById('wlSuccess');
+  s.style.display = 'flex';
+  document.getElementById('wlSucSub').textContent = "We'll ping " + email + " the moment your invite is ready.";
+  wlCount++;
+  document.getElementById('wlCount').textContent = wlCount;
+}
+</script>
+</body>
+</html>
