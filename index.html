@@ -187,12 +187,13 @@ body::after {
     radial-gradient(ellipse 60% 40% at 50% 0%, rgba(197,164,96,.04) 0%, transparent 60%);
   pointer-events: none;
 }
-.hero-content { position: relative; z-index: 2; }
+.hero-content { position: relative; z-index: 2; width: 100%; }
 .hero-eyebrow {
   display: flex; align-items: center; gap: var(--sp2);
   font-size: var(--text-xs); text-transform: uppercase;
   letter-spacing: .2em; font-weight: 500; color: var(--gold);
   margin-bottom: var(--sp8);
+  justify-content: center;
   opacity: 0; animation: fadeUp .8s var(--ease) .15s forwards;
 }
 .hero-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); animation: breathe 2.4s ease-in-out infinite; }
@@ -205,7 +206,7 @@ body::after {
   letter-spacing: -.03em;
   color: var(--tx);
   max-width: 900px;
-  margin-bottom: var(--sp6);
+  margin: 0 auto var(--sp6);
   opacity: 0; animation: fadeUp .9s var(--ease) .3s forwards;
 }
 .hero-hed em { color: var(--gold); font-style: italic; }
@@ -735,7 +736,7 @@ footer {
     <div class="how-right">
       <div class="phone-stack">
         <div class="phone-card" data-step="0" style="opacity:1;">
-          <img src="https://picsum.photos/seed/vibecheck/600/780" alt="Spur quiz interface" width="600" height="780" loading="lazy">
+          <img src="img-friends-fun.jpg" alt="Friends having fun at a NYC rooftop bar" width="600" height="780" loading="lazy">
           <div class="phone-card-overlay"></div>
           <div class="phone-card-caption">
             <h3>What's the vibe?</h3>
@@ -743,7 +744,7 @@ footer {
           </div>
         </div>
         <div class="phone-card" data-step="1" style="opacity:0;">
-          <img src="https://picsum.photos/seed/nycdining88/600/780" alt="AI curated plan" width="600" height="780" loading="lazy">
+          <img src="img-date-night.jpg" alt="Couple enjoying a romantic date night dinner" width="600" height="780" loading="lazy">
           <div class="phone-card-overlay"></div>
           <div class="phone-card-caption">
             <h3>Your plan, curated live</h3>
@@ -751,7 +752,7 @@ footer {
           </div>
         </div>
         <div class="phone-card" data-step="2" style="opacity:0;">
-          <img src="https://picsum.photos/seed/booking55/600/780" alt="Review and swap" width="600" height="780" loading="lazy">
+          <img src="img-mini-golf.jpg" alt="Couple laughing at a neon mini golf course" width="600" height="780" loading="lazy">
           <div class="phone-card-overlay"></div>
           <div class="phone-card-caption">
             <h3>Swap anything you want</h3>
@@ -802,7 +803,7 @@ footer {
           <span class="src-tag"><span class="src-dot"></span>SevenRooms</span>
         </div>
         <div class="bento-img" style="min-height:180px;">
-          <img src="https://picsum.photos/seed/restaurant-scan/700/300" alt="Live reservation scanning" width="700" height="300" loading="lazy">
+          <img src="img-restaurant-wide.jpg" alt="Upscale NYC restaurant buzzing with diners" width="700" height="300" loading="lazy">
         </div>
       </div>
       <div class="bento-c">
@@ -815,7 +816,7 @@ footer {
         <div class="bento-title">Discounts<br>automatically applied</div>
         <div class="bento-desc">We surface Groupon, Yelp, and partner deals nearby, matched to what's in your plan. No coupon hunting.</div>
         <div class="bento-img" style="min-height:120px;">
-          <img src="https://picsum.photos/seed/deals-night/600/250" alt="Deals and discounts" width="600" height="250" loading="lazy">
+          <img src="img-cocktails.jpg" alt="Craft cocktails at a speakeasy bar" width="600" height="250" loading="lazy">
         </div>
       </div>
       <div class="bento-c bento-half">
