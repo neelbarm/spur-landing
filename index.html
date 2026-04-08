@@ -241,6 +241,61 @@ body::after {
   transition: border-color .2s, color .2s;
 }
 .hero-btn-ghost:hover { border-color: var(--br3); color: var(--tx); }
+
+/* Hero inline waitlist */
+.hero-wl { margin-top: var(--sp6); max-width: 480px; width: 100%; margin-left: auto; margin-right: auto;
+  opacity: 0; animation: fadeUp .9s var(--ease) .7s forwards;
+}
+.hero-wl-form {
+  display: flex; gap: var(--sp3);
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--br2);
+  border-radius: var(--r-full);
+  padding: 5px 5px 5px var(--sp5);
+  transition: border-color .3s;
+}
+.hero-wl-form:focus-within { border-color: var(--gold); }
+.hero-wl-input {
+  flex: 1; min-width: 0;
+  background: none; border: none; outline: none;
+  color: var(--tx); font-family: var(--f-body);
+  font-size: var(--text-sm);
+}
+.hero-wl-input::placeholder { color: var(--tx3); }
+.hero-wl-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: var(--sp3) var(--sp5);
+  background: var(--gold); color: var(--bg);
+  border: none; border-radius: var(--r-full);
+  font-family: var(--f-body); font-size: var(--text-sm); font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+  transition: opacity .2s, transform .2s var(--ease), box-shadow .2s;
+}
+.hero-wl-btn:hover { opacity: .88; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(197,164,96,.2); }
+.hero-wl-note {
+  font-size: var(--text-xs); color: var(--tx3);
+  margin-top: var(--sp3); text-align: center;
+}
+.hero-wl-success {
+  display: none; align-items: center; justify-content: center; gap: var(--sp3);
+  margin-top: var(--sp6); opacity: 0; animation: fadeUp .5s var(--ease) forwards;
+}
+.hero-wl-suc-text {
+  font-family: var(--f-body); font-size: var(--text-base); color: var(--gold);
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .hero-wl-form {
+    flex-direction: column;
+    border-radius: var(--r-lg);
+    padding: var(--sp3);
+    gap: var(--sp3);
+  }
+  .hero-wl-input { padding: var(--sp3) var(--sp4); }
+  .hero-wl-btn { width: 100%; justify-content: center; padding: var(--sp3) var(--sp5); }
+}
+
 .hero-scroll-hint {
   position: absolute; bottom: var(--sp8); left: 50%;
   transform: translateX(-50%);
@@ -659,11 +714,21 @@ footer {
     <h1 class="hero-hed">Plan less.<br><em>Live more.</em></h1>
     <p class="hero-sub">Your personal concierge for last-minute plans. Spur scans every platform, builds your perfect evening, and books it all — so you never have to.</p>
     <div class="hero-actions">
-      <a class="hero-btn" href="#waitlist">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15.5 5L9 14h6L11 21l8.5-11H14l1.5-5z"/></svg>
-        Join the waitlist
-      </a>
       <a class="hero-btn-ghost" href="#how">See how it works</a>
+    </div>
+    <div class="hero-wl" id="heroWl">
+      <form class="hero-wl-form" onsubmit="submitHeroWL(event)">
+        <input class="hero-wl-input" type="email" id="heroWlEmail" placeholder="Enter your email" autocomplete="email" required>
+        <button class="hero-wl-btn" type="submit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15.5 5L9 14h6L11 21l8.5-11H14l1.5-5z"/></svg>
+          Get early access
+        </button>
+      </form>
+      <p class="hero-wl-note">No card required. Just early access when we launch.</p>
+    </div>
+    <div class="hero-wl-success" id="heroWlSuccess">
+      <div class="wl-check"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <span class="hero-wl-suc-text" id="heroWlSucText">You're on the list.</span>
     </div>
   </div>
   <div class="hero-scroll-hint">
@@ -1135,6 +1200,20 @@ if (hamburger && mobileMenu) {
 
 /* ── Waitlist form ── */
 let wlCount = 847;
+
+function submitHeroWL(e) {
+  e.preventDefault();
+  const email = document.getElementById('heroWlEmail').value.trim();
+  document.getElementById('heroWl').style.display = 'none';
+  const s = document.getElementById('heroWlSuccess');
+  s.style.display = 'flex';
+  document.getElementById('heroWlSucText').textContent = "You're on the list — we'll ping " + email + " when your invite is ready.";
+  wlCount++;
+  document.getElementById('wlCount').textContent = wlCount;
+  // Also update bottom form
+  document.getElementById('wlEmail').value = email;
+}
+
 function submitWL(e) {
   e.preventDefault();
   const email = document.getElementById('wlEmail').value.trim();
