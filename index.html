@@ -116,8 +116,58 @@ body::after {
   transition: opacity .2s, transform .2s var(--ease);
 }
 .nav-cta:hover { opacity: .88; transform: translateY(-1px); }
+
+/* Hamburger button */
+.nav-hamburger {
+  display: none;
+  flex-direction: column; justify-content: center;
+  gap: 5px; width: 28px; height: 28px;
+  cursor: pointer; order: 3;
+}
+.nav-hamburger span {
+  display: block; width: 100%; height: 1.5px;
+  background: var(--tx); border-radius: 2px;
+  transition: transform .3s var(--ease), opacity .3s;
+}
+.nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.nav-hamburger.open span:nth-child(2) { opacity: 0; }
+.nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Mobile menu overlay */
+.mobile-menu {
+  display: none;
+  position: fixed; top: 60px; left: 0; right: 0; bottom: 0;
+  background: rgba(7,6,5,.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  z-index: 999;
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: var(--sp10);
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-family: var(--font-d);
+  font-size: var(--text-xl);
+  font-weight: 300;
+  color: var(--tx2);
+  letter-spacing: .02em;
+  transition: color .2s;
+}
+.mobile-menu a:hover { color: var(--tx); }
+.mobile-menu .mobile-menu-cta {
+  padding: var(--sp3) var(--sp10);
+  background: var(--gold); color: var(--bg);
+  border-radius: var(--r-full);
+  font-family: var(--font-b);
+  font-size: var(--text-base); font-weight: 500;
+  letter-spacing: .02em;
+  margin-top: var(--sp4);
+}
+
 @media(max-width: 680px) {
-  .nav-links .nav-link { display: none; }
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
 }
 
 /* ─── HERO ─── */
@@ -351,10 +401,10 @@ section { padding: clamp(var(--sp16), 10vw, var(--sp32)) var(--sp5); }
   .how-inner { grid-template-columns: 1fr; gap: var(--sp8); }
   .how-left { max-width: 100%; }
   .step { opacity: 1; }
-  .phone-stack { aspect-ratio: 4 / 3; }
-  /* On mobile, show only the first phone card statically */
+  .phone-stack { aspect-ratio: 3 / 2; border-radius: var(--r-xl); }
+  /* On mobile, show the last phone card (spur-hero.png) */
   .phone-card { display: none; }
-  .phone-card:first-child { display: flex; position: relative; opacity: 1 !important; }
+  .phone-card:last-child { display: flex; position: relative; opacity: 1 !important; }
 }
 
 /* ─── QUOTE ─── */
@@ -433,6 +483,7 @@ section { padding: clamp(var(--sp16), 10vw, var(--sp32)) var(--sp5); }
 }
 .src-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
 @media(max-width: 780px) {
+  .bento { gap: var(--sp5); }
   .bento-c, .bento-wide, .bento-full, .bento-half { grid-column: span 12; }
 }
 
@@ -462,7 +513,7 @@ section { padding: clamp(var(--sp16), 10vw, var(--sp32)) var(--sp5); }
 .flow-title { font-family: var(--font-d); font-size: var(--text-xl); font-weight: 300; color: var(--tx); line-height: 1.2; }
 .flow-desc { font-size: var(--text-sm); color: var(--tx2); line-height: 1.65; }
 @media(max-width: 780px) {
-  .flow-grid { grid-template-columns: 1fr; }
+  .flow-grid { grid-template-columns: 1fr; gap: var(--sp5); }
 }
 
 /* ─── WAITLIST ─── */
@@ -544,6 +595,15 @@ footer {
 .foot-link { font-size: var(--text-xs); color: var(--tx3); transition: color .2s; }
 .foot-link:hover { color: var(--tx2); }
 .foot-copy { font-size: var(--text-xs); color: var(--tx3); }
+@media(max-width: 680px) {
+  .foot-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--sp5);
+  }
+  .foot-links { gap: var(--sp5); }
+}
 
 /* ─── UTILITY ─── */
 .section-divider {
@@ -578,7 +638,17 @@ footer {
     <a class="nav-link" href="#waitlist">Waitlist</a>
     <a class="nav-cta" href="#waitlist">Get early access</a>
   </div>
+  <div class="nav-hamburger" id="navHamburger" aria-label="Menu" role="button" tabindex="0">
+    <span></span><span></span><span></span>
+  </div>
 </nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#how" class="mobile-menu-link">How it works</a>
+  <a href="#features" class="mobile-menu-link">Features</a>
+  <a href="#waitlist" class="mobile-menu-cta">Join the waitlist</a>
+</div>
 
 <!-- HERO -->
 <section class="hero" id="top">
@@ -708,7 +778,7 @@ footer {
   <div class="quote-glow"></div>
   <div class="container-n" style="padding: var(--sp16) var(--sp5); position: relative; z-index: 2;">
     <span class="quote-mark">&ldquo;</span>
-    <blockquote class="quote-text">&ldquo;The average person spends <em>47 minutes</em> planning a night out before making a single reservation.&rdquo;</blockquote>
+    <blockquote class="quote-text">The average person spends <em>47 minutes</em> planning a night out before making a single reservation.</blockquote>
     <p class="quote-attr">That's what Spur solves.</p>
   </div>
 </section>
@@ -882,7 +952,7 @@ footer {
   }
 
   /* ── Smooth anchor scroll ── */
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  document.querySelectorAll('a[href^="#"], .mobile-menu a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {
       const target = document.querySelector(this.getAttribute('href'));
       if (!target) return;
@@ -1043,6 +1113,24 @@ footer {
   });
 
 })();
+
+/* ── Mobile menu toggle ── */
+const hamburger = document.getElementById('navHamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+if (hamburger && mobileMenu) {
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+}
 
 /* ── Waitlist form ── */
 let wlCount = 847;
